@@ -1,0 +1,26 @@
+# Install once:  pre-commit install
+# Run manually:  pre-commit run --all-files
+minimum_pre_commit_version: "3.0.0"
+
+exclude: ^(addons/|\.godot/)
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        files: \.(gd|gdshader|md|ya?ml|cfg|toml|txt)$
+      - id: end-of-file-fixer
+        files: \.(gd|gdshader|md|ya?ml|cfg|toml|txt)$
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
+      - id: mixed-line-ending
+        args: ["--fix=lf"]
+        files: \.(gd|gdshader|md|ya?ml|cfg|toml|txt|tscn|tres|uid)$
+
+  - repo: https://github.com/Scony/godot-gdscript-toolkit
+    rev: 4.5.0
+    hooks:
+      - id: gdformat
+      - id: gdlint

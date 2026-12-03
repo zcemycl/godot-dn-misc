@@ -11,8 +11,8 @@ const COMBO_ANIMS := [&"swing_1", &"swing_2", &"swing_3"]
 const COMBO_DAMAGE := [20.0, 20.0, 40.0]
 const COMBO_KNOCKBACK := [5.0, 5.0, 10.0]
 const COMBO_LUNGE := [6.0, 6.0, 9.0]
-const BODY_MASK := 1 | 4    # collide with world + enemies
-const DODGE_MASK := 1       # dodge passes through enemies
+const BODY_MASK := 1 | 4  # collide with world + enemies
+const DODGE_MASK := 1  # dodge passes through enemies
 
 @export var camera_rig: CameraRig
 
@@ -26,7 +26,7 @@ const DODGE_MASK := 1       # dodge passes through enemies
 @export var dodge_cooldown := 0.6
 
 @export_group("Combat")
-@export var combo_window := 0.45   ## seconds after a swing to continue the combo
+@export var combo_window := 0.45  ## seconds after a swing to continue the combo
 
 var state: State = State.MOVE
 
@@ -37,7 +37,7 @@ var _hit_this_swing := false
 var _dodge_timer := 0.0
 var _dodge_cooldown_timer := 0.0
 var _dodge_dir := Vector3.ZERO
-var _push := Vector3.ZERO   # lunges and knockback; decays every frame
+var _push := Vector3.ZERO  # lunges and knockback; decays every frame
 var _bob_time := 0.0
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
@@ -117,7 +117,7 @@ func _update_visuals(delta: float, move_dir: Vector3) -> void:
 	if state == State.DEAD:
 		return
 	if camera_rig:
-		model.rotation.y = camera_rig.get_yaw() + PI   # model is built facing +Z
+		model.rotation.y = camera_rig.get_yaw() + PI  # model is built facing +Z
 		head_pivot.rotation.x = -camera_rig.look_pitch
 	var lean := 0.5 if state == State.DODGE else 0.0
 	model.rotation.x = lerpf(model.rotation.x, lean, minf(1.0, delta * 18.0))
@@ -130,12 +130,13 @@ func _update_visuals(delta: float, move_dir: Vector3) -> void:
 
 # ---------------------------------------------------------------- attacking
 
+
 func _request_attack() -> void:
 	match state:
 		State.MOVE:
 			_start_swing()
 		State.ATTACK:
-			_attack_queued = true   # chain the next combo hit
+			_attack_queued = true  # chain the next combo hit
 
 
 func _start_swing() -> void:
@@ -167,12 +168,13 @@ func _on_animation_finished(anim_name: StringName) -> void:
 
 func _on_sword_hit(_hurtbox: Hurtbox) -> void:
 	if _hit_this_swing:
-		return   # one hitstop per swing, even if it hits several enemies
+		return  # one hitstop per swing, even if it hits several enemies
 	_hit_this_swing = true
 	GameEvents.hit_landed.emit(sword_hitbox.hit_strength)
 
 
 # ---------------------------------------------------------------- dodging
+
 
 func _request_dodge() -> void:
 	if state == State.DODGE or state == State.DEAD or _dodge_cooldown_timer > 0.0:
@@ -180,7 +182,7 @@ func _request_dodge() -> void:
 	var dir := _get_move_direction()
 	if dir.length() < 0.1:
 		dir = _facing()
-	if state == State.ATTACK:   # dodging cancels an attack
+	if state == State.ATTACK:  # dodging cancels an attack
 		sword_hitbox.active = false
 		_attack_queued = false
 		anim.play(&"idle")
@@ -199,6 +201,7 @@ func _end_dodge() -> void:
 
 # ---------------------------------------------------------------- health
 
+
 func _on_health_changed(current: float, maximum: float) -> void:
 	GameEvents.player_health_changed.emit(current, maximum)
 
@@ -207,7 +210,9 @@ func _on_damaged(amount: float, knockback: Vector3) -> void:
 	_push = knockback
 	HitFlash.flash(model, Color(1, 0, 0), 0.3)
 	GameEvents.camera_shake.emit(0.35)
-	GameEvents.damage_number.emit(global_position + Vector3.UP * 2.3, int(amount), Color(1, 0.3, 0.3), false)
+	GameEvents.damage_number.emit(
+		global_position + Vector3.UP * 2.3, int(amount), Color(1, 0.3, 0.3), false
+	)
 
 
 func _on_died() -> void:

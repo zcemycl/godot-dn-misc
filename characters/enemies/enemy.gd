@@ -88,7 +88,7 @@ func _physics_process(delta: float) -> void:
 				elif _attack_cooldown <= 0.0:
 					_start_attack()
 		State.ATTACK:
-			pass   # committed: facing is locked so the player can dodge
+			pass  # committed: facing is locked so the player can dodge
 		State.STUNNED:
 			_stun_timer -= delta
 			if _stun_timer <= 0.0:
@@ -103,19 +103,23 @@ func _physics_process(delta: float) -> void:
 
 	if state == State.CHASE:
 		var walking := planar.length() > 0.5
-		body.position.y = absf(sin(Time.get_ticks_msec() / 1000.0 * 9.0 + _phase)) * 0.08 if walking else 0.0
+		body.position.y = (
+			absf(sin(Time.get_ticks_msec() / 1000.0 * 9.0 + _phase)) * 0.08 if walking else 0.0
+		)
 
 
 func _face(direction: Vector3, delta: float) -> void:
 	if direction.length() > 0.01:
-		model.rotation.y = lerp_angle(model.rotation.y, atan2(direction.x, direction.z), minf(1.0, delta * 6.0))
+		model.rotation.y = lerp_angle(
+			model.rotation.y, atan2(direction.x, direction.z), minf(1.0, delta * 6.0)
+		)
 
 
 func _start_attack() -> void:
 	state = State.ATTACK
 	_attack_cooldown = stats.attack_cooldown + randf() * 0.6
 	anim.play(&"attack", -1, ANIM_WINDUP / stats.windup_time)
-	HitFlash.flash(model, Color(1.0, 0.45, 0.0), stats.windup_time)   # telegraph
+	HitFlash.flash(model, Color(1.0, 0.45, 0.0), stats.windup_time)  # telegraph
 
 
 func _on_animation_finished(anim_name: StringName) -> void:
@@ -142,8 +146,12 @@ func _on_damaged(amount: float, knockback: Vector3) -> void:
 	state = State.STUNNED
 	_stun_timer = 0.3 / stats.mass
 	HitFlash.flash(model, Color.WHITE, 0.15)
-	GameEvents.damage_number.emit(global_position + Vector3.UP * (2.0 + stats.model_scale * 0.4),
-			int(amount), Color(1.0, 0.9, 0.3), amount >= 40.0)
+	GameEvents.damage_number.emit(
+		global_position + Vector3.UP * (2.0 + stats.model_scale * 0.4),
+		int(amount),
+		Color(1.0, 0.9, 0.3),
+		amount >= 40.0
+	)
 
 
 func _on_died() -> void:

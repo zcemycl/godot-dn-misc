@@ -17,11 +17,11 @@ extends Node3D
 
 @export_group("Turning")
 @export var steer_mode := true
-@export var steer_speed := 2.6          ## rad/s with the cursor at the window edge
-@export var steer_deadzone := 0.12      ## centre area that does not turn (0..1)
-@export var key_turn_speed := 2.2       ## Q / E, rad/s
-@export var mouse_sensitivity := 0.0025 ## lock mode
-@export var max_turn_speed := 6.0       ## hard cap on turn rate, rad/s
+@export var steer_speed := 2.6  ## rad/s with the cursor at the window edge
+@export var steer_deadzone := 0.12  ## centre area that does not turn (0..1)
+@export var key_turn_speed := 2.2  ## Q / E, rad/s
+@export var mouse_sensitivity := 0.0025  ## lock mode
+@export var max_turn_speed := 6.0  ## hard cap on turn rate, rad/s
 @export var head_pitch_limit := 0.7
 
 @export_group("Zoom")
@@ -83,8 +83,11 @@ func _input(event: InputEvent) -> void:
 		if mouse_active and not steer_mode:
 			var motion := event as InputEventMouseMotion
 			_target_yaw -= motion.relative.x * mouse_sensitivity
-			_target_pitch = clampf(_target_pitch - motion.relative.y * mouse_sensitivity,
-					-head_pitch_limit, head_pitch_limit)
+			_target_pitch = clampf(
+				_target_pitch - motion.relative.y * mouse_sensitivity,
+				-head_pitch_limit,
+				head_pitch_limit
+			)
 	elif event is InputEventMouseButton and event.is_pressed():
 		var button := event as InputEventMouseButton
 		if not mouse_active:
@@ -101,7 +104,9 @@ func _input(event: InputEvent) -> void:
 		if mouse_active:
 			capture_mouse()
 		GameEvents.show_message.emit(
-				"Mouse: STEER mode (remote desktop)" if steer_mode else "Mouse: LOCK mode (local play)", 1.5)
+			"Mouse: STEER mode (remote desktop)" if steer_mode else "Mouse: LOCK mode (local play)",
+			1.5
+		)
 
 
 func _physics_process(delta: float) -> void:
@@ -127,7 +132,9 @@ func _update_turning(delta: float) -> void:
 	_target_yaw += _turn_velocity * delta
 	# 3. rotate toward the target yaw, capped at max_turn_speed
 	var diff := wrapf(_target_yaw - rotation.y, -PI, PI)
-	var step := clampf(diff * minf(1.0, delta * 14.0), -max_turn_speed * delta, max_turn_speed * delta)
+	var step := clampf(
+		diff * minf(1.0, delta * 14.0), -max_turn_speed * delta, max_turn_speed * delta
+	)
 	rotation.y = wrapf(rotation.y + step, -PI, PI)
 	_target_yaw = rotation.y + wrapf(_target_yaw - rotation.y, -PI, PI)
 	look_pitch = lerpf(look_pitch, _target_pitch, minf(1.0, delta * 12.0))

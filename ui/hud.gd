@@ -57,7 +57,9 @@ func _on_player_health_changed(current: float, maximum: float) -> void:
 
 func _on_player_died() -> void:
 	lock_hint.visible = false
-	_show_banner("YOU DIED\nWave %d   -   %d kills\nPress R to try again" % [_wave, _kills], 99999.0)
+	_show_banner(
+		"YOU DIED\nWave %d   -   %d kills\nPress R to try again" % [_wave, _kills], 99999.0
+	)
 
 
 func _on_wave_started(wave: int) -> void:

@@ -13,7 +13,10 @@ func _ready() -> void:
 	GameEvents.hit_landed.connect(_on_hit_landed)
 	GameEvents.wave_cleared.connect(_on_wave_cleared)
 	GameEvents.player_died.connect(_on_player_died)
-	(func() -> void: GameEvents.show_message.emit("BLADE ARENA\nSurvive the waves", 2.5)).call_deferred()
+	(
+		(func() -> void: GameEvents.show_message.emit("BLADE ARENA\nSurvive the waves", 2.5))
+		. call_deferred()
+	)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -23,7 +26,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("toggle_fullscreen"):
 		var fullscreen := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 		DisplayServer.window_set_mode(
-				DisplayServer.WINDOW_MODE_WINDOWED if fullscreen else DisplayServer.WINDOW_MODE_FULLSCREEN)
+			(
+				DisplayServer.WINDOW_MODE_WINDOWED
+				if fullscreen
+				else DisplayServer.WINDOW_MODE_FULLSCREEN
+			)
+		)
 
 
 func _on_hit_landed(strength: int) -> void:
