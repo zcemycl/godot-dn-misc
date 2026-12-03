@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3]
+
+[ext_resource type="Script" path="res://characters/enemies/enemy_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+display_name = "Brute"
+max_health = 180.0
+move_speed = 2.6
+damage = 22.0
+knockback_force = 9.0
+reach = 2.3
+windup_time = 0.7
+attack_cooldown = 1.4
+mass = 2.5
+model_scale = 1.6
+body_color = Color(0.4, 0.18, 0.45, 1)

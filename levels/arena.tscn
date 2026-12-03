@@ -1,0 +1,499 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/arena.gd" id="1_arena"]
+[ext_resource type="PackedScene" path="res://characters/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://camera/camera_rig.tscn" id="3_rig"]
+[ext_resource type="Script" path="res://levels/wave_spawner.gd" id="4_spawner"]
+[ext_resource type="PackedScene" path="res://characters/enemies/enemy.tscn" id="5_enemy"]
+[ext_resource type="Resource" path="res://characters/enemies/grunt.tres" id="6_grunt"]
+[ext_resource type="Resource" path="res://characters/enemies/brute.tres" id="7_brute"]
+[ext_resource type="Script" path="res://effects/damage_number_spawner.gd" id="8_dns"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="9_hud"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
+sky_top_color = Color(0.12, 0.1, 0.22, 1)
+sky_horizon_color = Color(0.75, 0.4, 0.3, 1)
+ground_bottom_color = Color(0.05, 0.05, 0.08, 1)
+ground_horizon_color = Color(0.3, 0.2, 0.2, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMat")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 3
+ambient_light_energy = 0.6
+tonemap_mode = 2
+glow_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.45, 0.3, 0.3, 1)
+fog_density = 0.012
+
+[sub_resource type="StandardMaterial3D" id="Mat_floor"]
+albedo_color = Color(0.32, 0.3, 0.3, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_center"]
+albedo_color = Color(0.45, 0.2, 0.15, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_stone"]
+albedo_color = Color(0.5, 0.47, 0.45, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_flame"]
+albedo_color = Color(1, 0.55, 0.15, 1)
+emission_enabled = true
+emission = Color(1, 0.55, 0.15, 1)
+emission_energy_multiplier = 4.0
+
+[sub_resource type="CylinderMesh" id="Mesh_floor"]
+top_radius = 29.0
+bottom_radius = 29.0
+height = 0.4
+radial_segments = 64
+
+[sub_resource type="CylinderShape3D" id="Shape_floor"]
+radius = 29.0
+height = 0.4
+
+[sub_resource type="CylinderMesh" id="Mesh_center"]
+top_radius = 6.0
+bottom_radius = 6.0
+height = 0.02
+radial_segments = 48
+
+[sub_resource type="CylinderMesh" id="Mesh_pillar"]
+top_radius = 0.6
+bottom_radius = 0.7
+height = 6.0
+
+[sub_resource type="CylinderShape3D" id="Shape_pillar"]
+radius = 0.7
+height = 6.0
+
+[sub_resource type="SphereMesh" id="Mesh_flame"]
+radius = 0.25
+height = 0.5
+
+[sub_resource type="BoxShape3D" id="Shape_wall"]
+size = Vector3(7.509, 4, 0.6)
+
+[node name="Arena" type="Node3D"]
+script = ExtResource("1_arena")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.6109, 0.6981, 0)
+light_color = Color(1, 0.75, 0.6, 1)
+light_energy = 0.9
+shadow_enabled = true
+
+[node name="Level" type="Node3D" parent="."]
+
+[node name="Floor" type="StaticBody3D" parent="Level"]
+position = Vector3(0, -0.2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Floor"]
+mesh = SubResource("Mesh_floor")
+material_override = SubResource("Mat_floor")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/Floor"]
+shape = SubResource("Shape_floor")
+
+[node name="CenterMark" type="MeshInstance3D" parent="Level"]
+position = Vector3(0, 0.01, 0)
+mesh = SubResource("Mesh_center")
+material_override = SubResource("Mat_center")
+
+[node name="Pillars" type="Node3D" parent="Level"]
+
+[node name="Torches" type="Node3D" parent="Level"]
+
+[node name="Walls" type="StaticBody3D" parent="Level"]
+
+[node name="Pillar0" type="StaticBody3D" parent="Level/Pillars"]
+position = Vector3(28.000, 3, 0.000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Pillars/Pillar0"]
+mesh = SubResource("Mesh_pillar")
+material_override = SubResource("Mat_stone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/Pillars/Pillar0"]
+shape = SubResource("Shape_pillar")
+
+[node name="Flame0" type="MeshInstance3D" parent="Level/Torches"]
+position = Vector3(26.880, 4.2, 0.000)
+mesh = SubResource("Mesh_flame")
+material_override = SubResource("Mat_flame")
+
+[node name="Light0" type="OmniLight3D" parent="Level/Torches"]
+position = Vector3(26.040, 4.2, 0.000)
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="Pillar1" type="StaticBody3D" parent="Level/Pillars"]
+position = Vector3(25.869, 3, 10.715)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Pillars/Pillar1"]
+mesh = SubResource("Mesh_pillar")
+material_override = SubResource("Mat_stone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/Pillars/Pillar1"]
+shape = SubResource("Shape_pillar")
+
+[node name="Pillar2" type="StaticBody3D" parent="Level/Pillars"]
+position = Vector3(19.799, 3, 19.799)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Pillars/Pillar2"]
+mesh = SubResource("Mesh_pillar")
+material_override = SubResource("Mat_stone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/Pillars/Pillar2"]
+shape = SubResource("Shape_pillar")
+
+[node name="Flame2" type="MeshInstance3D" parent="Level/Torches"]
+position = Vector3(19.007, 4.2, 19.007)
+mesh = SubResource("Mesh_flame")
+material_override = SubResource("Mat_flame")
+
+[node name="Light2" type="OmniLight3D" parent="Level/Torches"]
+position = Vector3(18.413, 4.2, 18.413)
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="Pillar3" type="StaticBody3D" parent="Level/Pillars"]
+position = Vector3(10.715, 3, 25.869)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Pillars/Pillar3"]
+mesh = SubResource("Mesh_pillar")
+material_override = SubResource("Mat_stone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/Pillars/Pillar3"]
+shape = SubResource("Shape_pillar")
+
+[node name="Pillar4" type="StaticBody3D" parent="Level/Pillars"]
+position = Vector3(0.000, 3, 28.000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Pillars/Pillar4"]
+mesh = SubResource("Mesh_pillar")
+material_override = SubResource("Mat_stone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/Pillars/Pillar4"]
+shape = SubResource("Shape_pillar")
+
+[node name="Flame4" type="MeshInstance3D" parent="Level/Torches"]
+position = Vector3(0.000, 4.2, 26.880)
+mesh = SubResource("Mesh_flame")
+material_override = SubResource("Mat_flame")
+
+[node name="Light4" type="OmniLight3D" parent="Level/Torches"]
+position = Vector3(0.000, 4.2, 26.040)
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="Pillar5" type="StaticBody3D" parent="Level/Pillars"]
+position = Vector3(-10.715, 3, 25.869)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Pillars/Pillar5"]
+mesh = SubResource("Mesh_pillar")
+material_override = SubResource("Mat_stone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/Pillars/Pillar5"]
+shape = SubResource("Shape_pillar")
+
+[node name="Pillar6" type="StaticBody3D" parent="Level/Pillars"]
+position = Vector3(-19.799, 3, 19.799)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Pillars/Pillar6"]
+mesh = SubResource("Mesh_pillar")
+material_override = SubResource("Mat_stone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/Pillars/Pillar6"]
+shape = SubResource("Shape_pillar")
+
+[node name="Flame6" type="MeshInstance3D" parent="Level/Torches"]
+position = Vector3(-19.007, 4.2, 19.007)
+mesh = SubResource("Mesh_flame")
+material_override = SubResource("Mat_flame")
+
+[node name="Light6" type="OmniLight3D" parent="Level/Torches"]
+position = Vector3(-18.413, 4.2, 18.413)
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="Pillar7" type="StaticBody3D" parent="Level/Pillars"]
+position = Vector3(-25.869, 3, 10.715)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Pillars/Pillar7"]
+mesh = SubResource("Mesh_pillar")
+material_override = SubResource("Mat_stone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/Pillars/Pillar7"]
+shape = SubResource("Shape_pillar")
+
+[node name="Pillar8" type="StaticBody3D" parent="Level/Pillars"]
+position = Vector3(-28.000, 3, 0.000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Pillars/Pillar8"]
+mesh = SubResource("Mesh_pillar")
+material_override = SubResource("Mat_stone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/Pillars/Pillar8"]
+shape = SubResource("Shape_pillar")
+
+[node name="Flame8" type="MeshInstance3D" parent="Level/Torches"]
+position = Vector3(-26.880, 4.2, 0.000)
+mesh = SubResource("Mesh_flame")
+material_override = SubResource("Mat_flame")
+
+[node name="Light8" type="OmniLight3D" parent="Level/Torches"]
+position = Vector3(-26.040, 4.2, 0.000)
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="Pillar9" type="StaticBody3D" parent="Level/Pillars"]
+position = Vector3(-25.869, 3, -10.715)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Pillars/Pillar9"]
+mesh = SubResource("Mesh_pillar")
+material_override = SubResource("Mat_stone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/Pillars/Pillar9"]
+shape = SubResource("Shape_pillar")
+
+[node name="Pillar10" type="StaticBody3D" parent="Level/Pillars"]
+position = Vector3(-19.799, 3, -19.799)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Pillars/Pillar10"]
+mesh = SubResource("Mesh_pillar")
+material_override = SubResource("Mat_stone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/Pillars/Pillar10"]
+shape = SubResource("Shape_pillar")
+
+[node name="Flame10" type="MeshInstance3D" parent="Level/Torches"]
+position = Vector3(-19.007, 4.2, -19.007)
+mesh = SubResource("Mesh_flame")
+material_override = SubResource("Mat_flame")
+
+[node name="Light10" type="OmniLight3D" parent="Level/Torches"]
+position = Vector3(-18.413, 4.2, -18.413)
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="Pillar11" type="StaticBody3D" parent="Level/Pillars"]
+position = Vector3(-10.715, 3, -25.869)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Pillars/Pillar11"]
+mesh = SubResource("Mesh_pillar")
+material_override = SubResource("Mat_stone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/Pillars/Pillar11"]
+shape = SubResource("Shape_pillar")
+
+[node name="Pillar12" type="StaticBody3D" parent="Level/Pillars"]
+position = Vector3(-0.000, 3, -28.000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Pillars/Pillar12"]
+mesh = SubResource("Mesh_pillar")
+material_override = SubResource("Mat_stone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/Pillars/Pillar12"]
+shape = SubResource("Shape_pillar")
+
+[node name="Flame12" type="MeshInstance3D" parent="Level/Torches"]
+position = Vector3(-0.000, 4.2, -26.880)
+mesh = SubResource("Mesh_flame")
+material_override = SubResource("Mat_flame")
+
+[node name="Light12" type="OmniLight3D" parent="Level/Torches"]
+position = Vector3(-0.000, 4.2, -26.040)
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="Pillar13" type="StaticBody3D" parent="Level/Pillars"]
+position = Vector3(10.715, 3, -25.869)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Pillars/Pillar13"]
+mesh = SubResource("Mesh_pillar")
+material_override = SubResource("Mat_stone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/Pillars/Pillar13"]
+shape = SubResource("Shape_pillar")
+
+[node name="Pillar14" type="StaticBody3D" parent="Level/Pillars"]
+position = Vector3(19.799, 3, -19.799)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Pillars/Pillar14"]
+mesh = SubResource("Mesh_pillar")
+material_override = SubResource("Mat_stone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/Pillars/Pillar14"]
+shape = SubResource("Shape_pillar")
+
+[node name="Flame14" type="MeshInstance3D" parent="Level/Torches"]
+position = Vector3(19.007, 4.2, -19.007)
+mesh = SubResource("Mesh_flame")
+material_override = SubResource("Mat_flame")
+
+[node name="Light14" type="OmniLight3D" parent="Level/Torches"]
+position = Vector3(18.413, 4.2, -18.413)
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="Pillar15" type="StaticBody3D" parent="Level/Pillars"]
+position = Vector3(25.869, 3, -10.715)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Pillars/Pillar15"]
+mesh = SubResource("Mesh_pillar")
+material_override = SubResource("Mat_stone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/Pillars/Pillar15"]
+shape = SubResource("Shape_pillar")
+
+[node name="Wall0" type="CollisionShape3D" parent="Level/Walls"]
+position = Vector3(27.000, 2, 0.000)
+rotation = Vector3(0, -1.5708, 0)
+shape = SubResource("Shape_wall")
+
+[node name="Wall1" type="CollisionShape3D" parent="Level/Walls"]
+position = Vector3(26.080, 2, 6.988)
+rotation = Vector3(0, -1.8326, 0)
+shape = SubResource("Shape_wall")
+
+[node name="Wall2" type="CollisionShape3D" parent="Level/Walls"]
+position = Vector3(23.383, 2, 13.500)
+rotation = Vector3(0, -2.0944, 0)
+shape = SubResource("Shape_wall")
+
+[node name="Wall3" type="CollisionShape3D" parent="Level/Walls"]
+position = Vector3(19.092, 2, 19.092)
+rotation = Vector3(0, -2.3562, 0)
+shape = SubResource("Shape_wall")
+
+[node name="Wall4" type="CollisionShape3D" parent="Level/Walls"]
+position = Vector3(13.500, 2, 23.383)
+rotation = Vector3(0, -2.6180, 0)
+shape = SubResource("Shape_wall")
+
+[node name="Wall5" type="CollisionShape3D" parent="Level/Walls"]
+position = Vector3(6.988, 2, 26.080)
+rotation = Vector3(0, -2.8798, 0)
+shape = SubResource("Shape_wall")
+
+[node name="Wall6" type="CollisionShape3D" parent="Level/Walls"]
+position = Vector3(0.000, 2, 27.000)
+rotation = Vector3(0, -3.1416, 0)
+shape = SubResource("Shape_wall")
+
+[node name="Wall7" type="CollisionShape3D" parent="Level/Walls"]
+position = Vector3(-6.988, 2, 26.080)
+rotation = Vector3(0, -3.4034, 0)
+shape = SubResource("Shape_wall")
+
+[node name="Wall8" type="CollisionShape3D" parent="Level/Walls"]
+position = Vector3(-13.500, 2, 23.383)
+rotation = Vector3(0, -3.6652, 0)
+shape = SubResource("Shape_wall")
+
+[node name="Wall9" type="CollisionShape3D" parent="Level/Walls"]
+position = Vector3(-19.092, 2, 19.092)
+rotation = Vector3(0, -3.9270, 0)
+shape = SubResource("Shape_wall")
+
+[node name="Wall10" type="CollisionShape3D" parent="Level/Walls"]
+position = Vector3(-23.383, 2, 13.500)
+rotation = Vector3(0, -4.1888, 0)
+shape = SubResource("Shape_wall")
+
+[node name="Wall11" type="CollisionShape3D" parent="Level/Walls"]
+position = Vector3(-26.080, 2, 6.988)
+rotation = Vector3(0, -4.4506, 0)
+shape = SubResource("Shape_wall")
+
+[node name="Wall12" type="CollisionShape3D" parent="Level/Walls"]
+position = Vector3(-27.000, 2, 0.000)
+rotation = Vector3(0, -4.7124, 0)
+shape = SubResource("Shape_wall")
+
+[node name="Wall13" type="CollisionShape3D" parent="Level/Walls"]
+position = Vector3(-26.080, 2, -6.988)
+rotation = Vector3(0, -4.9742, 0)
+shape = SubResource("Shape_wall")
+
+[node name="Wall14" type="CollisionShape3D" parent="Level/Walls"]
+position = Vector3(-23.383, 2, -13.500)
+rotation = Vector3(0, -5.2360, 0)
+shape = SubResource("Shape_wall")
+
+[node name="Wall15" type="CollisionShape3D" parent="Level/Walls"]
+position = Vector3(-19.092, 2, -19.092)
+rotation = Vector3(0, -5.4978, 0)
+shape = SubResource("Shape_wall")
+
+[node name="Wall16" type="CollisionShape3D" parent="Level/Walls"]
+position = Vector3(-13.500, 2, -23.383)
+rotation = Vector3(0, -5.7596, 0)
+shape = SubResource("Shape_wall")
+
+[node name="Wall17" type="CollisionShape3D" parent="Level/Walls"]
+position = Vector3(-6.988, 2, -26.080)
+rotation = Vector3(0, -6.0214, 0)
+shape = SubResource("Shape_wall")
+
+[node name="Wall18" type="CollisionShape3D" parent="Level/Walls"]
+position = Vector3(-0.000, 2, -27.000)
+rotation = Vector3(0, -6.2832, 0)
+shape = SubResource("Shape_wall")
+
+[node name="Wall19" type="CollisionShape3D" parent="Level/Walls"]
+position = Vector3(6.988, 2, -26.080)
+rotation = Vector3(0, -6.5450, 0)
+shape = SubResource("Shape_wall")
+
+[node name="Wall20" type="CollisionShape3D" parent="Level/Walls"]
+position = Vector3(13.500, 2, -23.383)
+rotation = Vector3(0, -6.8068, 0)
+shape = SubResource("Shape_wall")
+
+[node name="Wall21" type="CollisionShape3D" parent="Level/Walls"]
+position = Vector3(19.092, 2, -19.092)
+rotation = Vector3(0, -7.0686, 0)
+shape = SubResource("Shape_wall")
+
+[node name="Wall22" type="CollisionShape3D" parent="Level/Walls"]
+position = Vector3(23.383, 2, -13.500)
+rotation = Vector3(0, -7.3304, 0)
+shape = SubResource("Shape_wall")
+
+[node name="Wall23" type="CollisionShape3D" parent="Level/Walls"]
+position = Vector3(26.080, 2, -6.988)
+rotation = Vector3(0, -7.5922, 0)
+shape = SubResource("Shape_wall")
+
+[node name="Player" parent="." node_paths=PackedStringArray("camera_rig") instance=ExtResource("2_player")]
+position = Vector3(0, 0.1, 0)
+camera_rig = NodePath("../CameraRig")
+
+[node name="CameraRig" parent="." node_paths=PackedStringArray("target") instance=ExtResource("3_rig")]
+target = NodePath("../Player")
+
+[node name="WaveSpawner" type="Node3D" parent="."]
+script = ExtResource("4_spawner")
+enemy_scene = ExtResource("5_enemy")
+grunt_stats = ExtResource("6_grunt")
+brute_stats = ExtResource("7_brute")
+
+[node name="DamageNumbers" type="Node3D" parent="."]
+script = ExtResource("8_dns")
+
+[node name="HUD" parent="." instance=ExtResource("9_hud")]

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3]
+
+[ext_resource type="Script" path="res://characters/enemies/enemy_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+display_name = "Grunt"
+max_health = 55.0
+move_speed = 3.8
+damage = 10.0
+knockback_force = 7.0
+reach = 1.5
+windup_time = 0.45
+attack_cooldown = 1.4
+mass = 1.0
+model_scale = 1.0
+body_color = Color(0.55, 0.12, 0.1, 1)

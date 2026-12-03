@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/damage_number.gd" id="1_dn"]
+
+[node name="DamageNumber" type="Label3D"]
+billboard = 1
+no_depth_test = true
+font_size = 64
+outline_size = 14
+text = "0"
+script = ExtResource("1_dn")
