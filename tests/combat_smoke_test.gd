@@ -2,15 +2,20 @@ extends Node
 ## Automated smoke test: loads the arena, then checks that
 ## (1) the input map exists, (2) a sword swing damages an enemy,
 ## (3) an enemy attack damages the player. Prints PASS/FAIL lines.
-## Run this scene (tests/combat_smoke_test.tscn) from the editor with F6.
+## Run this scene (tests/combat_smoke_test.tscn) from the editor with F6,
+## or headless: godot --headless --path . --scene res://tests/combat_smoke_test.tscn
 
 const ARENA := preload("res://levels/arena.tscn")
 const ENEMY := preload("res://characters/enemies/enemy.tscn")
+const HANG_TIMEOUT_SEC := 15.0
 
 var _failures := 0
+var _finished := false
 
 
 func _ready() -> void:
+	get_tree().create_timer(HANG_TIMEOUT_SEC).timeout.connect(_on_hang_timeout)
+
 	var arena := ARENA.instantiate()
 	add_child(arena)
 	var spawner := arena.get_node("WaveSpawner") as WaveSpawner
@@ -54,6 +59,15 @@ func _ready() -> void:
 
 	print("SMOKE TEST %s (%d failures)" % ["PASSED" if _failures == 0 else "FAILED", _failures])
 	Engine.time_scale = 1.0
+	_finished = true
+	get_tree().quit(1 if _failures > 0 else 0)
+
+
+func _on_hang_timeout() -> void:
+	if _finished:
+		return
+	print("SMOKE TEST FAILED (hung after %.0fs)" % HANG_TIMEOUT_SEC)
+	get_tree().quit(1)
 
 
 func _check(ok: bool, label: String) -> void:
